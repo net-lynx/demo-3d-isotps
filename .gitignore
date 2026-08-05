@@ -1,0 +1,29 @@
+# Godot 4+ — โฟลเดอร์ cache / ข้อมูล editor (สร้างใหม่ได้เมื่อเปิดโปรเจกต์)
+.godot/
+
+# Android build ที่ Godot สร้างตอน export
+/android/
+
+# ไฟล์ export preset อาจมี path / ข้อมูลเครื่อง — ไม่บังคับ ignore
+# ถ้าจะแชร์ preset กับทีม ให้ commit; ถ้ามี secret ให้ uncomment บรรทัดล่าง
+# export_presets.cfg
+
+# ไฟล์ translation ที่ generate จาก CSV
+*.translation
+
+# โฟลเดอร์ build / export ที่เราสร้างเอง (ถ้ามี)
+/build/
+/exports/
+/dist/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE (ถ้าต้องการแชร์ settings ของทีม ให้ลบ .vscode/ ออกจากรายการนี้)
+*.swp
+*.swo
+*~
+
+.vscode/
