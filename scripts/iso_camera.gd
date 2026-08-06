@@ -11,6 +11,8 @@ extends Node3D
 @export var rotate_smoothing: float = 12.0
 @export var explore_offset: Vector3 = Vector3(0.0, 10.0, 10.0)
 @export var explore_fov: float = 40.0
+## ความไวตอนลาก Middle Mouse เพื่อหมุน isometric
+@export var orbit_sensitivity: float = 0.005
 
 ## --- Aim (over-the-shoulder) ---
 @export var aim_offset: Vector3 = Vector3(0.65, 1.55, 1.8)
@@ -31,7 +33,10 @@ var _explore_yaw: float = 0.0
 var _aim_yaw: float = 0.0
 var _aim_pitch: float = 0.0
 
-var _aim_held: bool = false
+## true = อยู่ในโหมด TPS (toggle ด้วยคลิกขวา)
+var _aim_active: bool = false
+## กด Middle Mouse ค้างเพื่อลากหมุน isometric
+var _orbit_dragging: bool = false
 ## 0 = explore เต็ม, 1 = aim เต็ม
 var _aim_blend: float = 0.0
 
@@ -57,18 +62,17 @@ func get_aim_blend() -> float:
 	return _aim_blend
 
 func _unhandled_input(event: InputEvent) -> void:
-	# กดค้างปุ่ม aim (เมาส์ขวา) เพื่อเข้าโหมดเล็ง
+	# คลิกขวา = สลับเข้า/ออกโหมด TPS
 	if event.is_action_pressed("aim"):
-		_enter_aim()
-		get_viewport().set_input_as_handled()
-		return
-	if event.is_action_released("aim"):
-		_exit_aim()
+		if _aim_active:
+			_exit_aim()
+		else:
+			_enter_aim()
 		get_viewport().set_input_as_handled()
 		return
 
 	# ตอนเล็ง: เมาส์หมุนมุมมอง
-	if _aim_held and event is InputEventMouseMotion:
+	if _aim_active and event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		_aim_yaw -= motion.relative.x * mouse_sensitivity
 		_aim_pitch -= motion.relative.y * mouse_sensitivity
@@ -76,8 +80,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	# ตอนสำรวจ: Q / E หมุนกล้อง (ปุ่มทีหลังชนะ)
-	if _aim_held:
+	# ตอนสำรวจ: Middle Mouse ค้าง + ลาก เพื่อหมุนกล้อง
+	if not _aim_active:
+		if event is InputEventMouseButton:
+			var mb := event as InputEventMouseButton
+			if mb.button_index == MOUSE_BUTTON_MIDDLE:
+				_orbit_dragging = mb.pressed
+				get_viewport().set_input_as_handled()
+				return
+
+		if _orbit_dragging and event is InputEventMouseMotion:
+			var orbit_motion := event as InputEventMouseMotion
+			_explore_yaw -= orbit_motion.relative.x * orbit_sensitivity
+			get_viewport().set_input_as_handled()
+			return
+
+	# ตอนสำรวจ: Q / E หมุนกล้อง (ทางเลือกคีย์บอร์ด)
+	if _aim_active:
 		return
 
 	if event.is_action_pressed("camera_left"):
@@ -94,7 +113,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _enter_aim() -> void:
-	_aim_held = true
+	_aim_active = true
+	_orbit_dragging = false
 	# เริ่มมุม aim จากมุม explore ปัจจุบัน เพื่อไม่กระตุก
 	_aim_yaw = _explore_yaw
 	_desired_dir = 0.0
@@ -102,17 +122,17 @@ func _enter_aim() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _exit_aim() -> void:
-	_aim_held = false
+	_aim_active = false
 	# คืนมุม explore จากมุมที่เล็งไว้
 	_explore_yaw = _aim_yaw
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _process(delta: float) -> void:
-	var target_blend := 1.0 if _aim_held else 0.0
+	var target_blend := 1.0 if _aim_active else 0.0
 	_aim_blend = lerpf(_aim_blend, target_blend, 1.0 - exp(-aim_blend_speed * delta))
 
-	# หมุนแบบ explore เฉพาะตอนยังไม่เข้า aim เต็ม
-	if not _aim_held:
+	# หมุนแบบ explore เฉพาะตอนยังไม่เข้า aim (Q/E)
+	if not _aim_active:
 		_current_dir = lerpf(_current_dir, _desired_dir, 1.0 - exp(-rotate_smoothing * delta))
 		if absf(_current_dir) > 0.001:
 			_explore_yaw += _current_dir * rotate_speed * delta

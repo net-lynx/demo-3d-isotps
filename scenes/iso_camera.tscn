@@ -1,10 +1,11 @@
-[gd_scene load_steps=2 format=3 uid="uid://bisocamera001"]
+[gd_scene format=3 uid="uid://bisocamera001"]
 
-[ext_resource type="Script" path="res://scripts/iso_camera.gd" id="1_iso"]
+[ext_resource type="Script" uid="uid://bfrngrpj0b05o" path="res://scripts/iso_camera.gd" id="1_iso"]
 
-[node name="IsoCamera" type="Node3D"]
+[node name="IsoCamera" type="Node3D" unique_id=1876031420]
 script = ExtResource("1_iso")
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1833060876]
 transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 10, 10)
 fov = 40.0
+far = 6000.0

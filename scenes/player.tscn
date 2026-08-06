@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://bqplayer001demo"]
+[gd_scene format=3 uid="uid://dfkf2rtftrnww"]
 
-[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://3vxwnqsgmsjx" path="res://scripts/player.gd" id="1_player"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_body"]
 albedo_color = Color(0.35, 0.55, 0.85, 1)
@@ -25,22 +25,60 @@ size = Vector3(0.12, 0.12, 0.5)
 material = SubResource("Mat_arm")
 size = Vector3(0.16, 0.12, 0.22)
 
-[node name="Player" type="CharacterBody3D"]
+[sub_resource type="StandardMaterial3D" id="Mat_baton"]
+albedo_color = Color(0.45, 0.28, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_baton"]
+material = SubResource("Mat_baton")
+size = Vector3(0.06, 0.06, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pistol"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pistol"]
+material = SubResource("Mat_pistol")
+size = Vector3(0.08, 0.14, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="Mat_shotgun"]
+albedo_color = Color(0.12, 0.12, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shotgun"]
+material = SubResource("Mat_shotgun")
+size = Vector3(0.1, 0.12, 0.75)
+
+[node name="Player" type="CharacterBody3D" unique_id=1362725527]
 collision_layer = 2
 script = ExtResource("1_player")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=137374722]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 mesh = SubResource("CapsuleMesh_body")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1690908903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_col")
 
-[node name="Arm" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.1, 0.45)
+[node name="Arm" type="MeshInstance3D" parent="." unique_id=367164763]
+transform = Transform3D(0.975163, 0.202787, 0.0871557, -0.154509, 0.417747, 0.895163, 0.157379, -0.885456, 0.436911, 0.42, 0.88, 0.18)
 mesh = SubResource("BoxMesh_arm")
 
-[node name="Hand" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.1, 0.85)
+[node name="Hand" type="MeshInstance3D" parent="." unique_id=36268422]
+transform = Transform3D(0.992546, 0.0871557, 0.0819397, -0.0298097, 0.704416, 0.709122, -0.117642, -0.704416, 0.700151, 0.5, 0.58, 0.32)
 mesh = SubResource("BoxMesh_hand")
+
+[node name="WeaponSocket" type="Node3D" parent="Hand" unique_id=103627543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.2)
+
+[node name="Baton" type="MeshInstance3D" parent="Hand/WeaponSocket" unique_id=1974378185]
+transform = Transform3D(1, 0, 0, 0, -0.015593246, 0.9998785, 0, -0.9998785, -0.015593246, 0, 0.2862079, -0.131796)
+mesh = SubResource("BoxMesh_baton")
+
+[node name="Pistol" type="MeshInstance3D" parent="Hand/WeaponSocket" unique_id=1466817061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.1)
+visible = false
+mesh = SubResource("BoxMesh_pistol")
+
+[node name="Shotgun" type="MeshInstance3D" parent="Hand/WeaponSocket" unique_id=269676690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
+visible = false
+mesh = SubResource("BoxMesh_shotgun")
